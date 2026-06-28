@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 8 Mathematics Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f6f8fa;
+      color: #333;
+    }
+    header {
+      background-color: #3f51b5;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+    }
+    main {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 1rem;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    select, button {
+      padding: 0.5rem;
+      font-size: 1rem;
+      margin: 0.5rem 0;
+    }
+    #summary {
+      margin-top: 1rem;
+      padding: 0.5rem;
+      background: #eef2f7;
+      border-left: 4px solid #3f51b5;
+    }
+    .question {
+      margin-top: 1rem;
+    }
+    .options label {
+      display: block;
+      padding: 0.25rem 0;
+    }
+    .hidden {
+      display: none;
+    }
+    #result {
+      font-weight: bold;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Grade 8 Mathematics Quiz</h1>
+  </header>
+  <main>
+    <label for="chapterSelect"><strong>Select a chapter:</strong></label>
+    <select id="chapterSelect"></select>
+    <div id="summary"></div>
+    <button id="startBtn" class="hidden">Start Quiz</button>
+    <div id="quiz" class="hidden">
+      <div id="questionContainer" class="question"></div>
+      <div id="options" class="options"></div>
+      <button id="nextBtn">Next</button>
+      <div id="result"></div>
+    </div>
+  </main>
+  <script>
+    // Data for each chapter: title, summary and questions with options and answers
+    const chapters = [
+      {
+        title: "Powers and Exponents",
+        summary: "Exponents are a shorthand for repeated multiplication. The expression a^n means multiply a by itself n times. Exponent rules include the product rule a^m × a^n = a^{m+n}, the quotient rule a^m ÷ a^n = a^{m−n} and the power rule (a^m)^n = a^{m·n}.",
+        questions: [
+          { q: "What is 2 raised to the 5th power?", options: ["16", "32", "25", "10"], answer: 1 },
+          { q: "Simplify 3^4 × 3^2.", options: ["729", "243", "81", "9"], answer: 0 },
+          { q: "What is the value of 5^0?", options: ["5", "0", "1", "-1"], answer: 2 }
+        ]
+      },
+      {
+        title: "Scientific Notation",
+        summary: "Scientific notation expresses very large or very small numbers using powers of ten. A number is written as a × 10^n where 1 ≤ |a| < 10 and n is an integer. This makes calculations with big or tiny numbers easier.",
+        questions: [
+          { q: "Which of the following is correctly written in scientific notation?", options: ["3.2 × 10^5", "32 × 10^5", "0.32 × 10^1", "0.032 × 10^2"], answer: 0 },
+          { q: "Express 45,000 in scientific notation.", options: ["4.5 × 10^4", "45 × 10^3", "0.45 × 10^5", "4.5 × 10^3"], answer: 0 },
+          { q: "What is 6.2 × 10^3 in standard form?", options: ["6,200", "620", "62,000", "620,000"], answer: 0 }
+        ]
+      },
+      {
+        title: "Greatest Common Factor & Least Common Multiple",
+        summary: "The greatest common factor (GCF) of two numbers is the largest number that divides both numbers without remainder. The least common multiple (LCM) is the smallest positive integer that is a multiple of both numbers. Prime factorization helps compute GCF and LCM.",
+        questions: [
+          { q: "What is the greatest common factor of 18 and 24?", options: ["2", "3", "6", "12"], answer: 2 },
+          { q: "What is the least common multiple of 4 and 10?", options: ["20", "8", "14", "40"], answer: 0 },
+          { q: "Which of the following is a common multiple of 3 and 8?", options: ["12", "18", "24", "30"], answer: 2 }
+        ]
+      },
+      {
+        title: "Prime Factorization",
+        summary: "Prime factorization expresses a composite number as a product of prime numbers. This representation is unique (apart from the order of factors) and is useful for finding GCF and LCM.",
+        questions: [
+          { q: "Which is the prime factorization of 36?", options: ["2^2 × 3^2", "2 × 3 × 6", "2^3 × 3", "2 × 18"], answer: 0 },
+          { q: "What prime factors make up 45?", options: ["3^2 × 5", "3 × 5^2", "9 × 5", "15 × 3"], answer: 0 },
+          { q: "Which number is prime?", options: ["15", "21", "29", "33"], answer: 2 }
+        ]
+      },
+      {
+        title: "Congruent Right Triangles",
+        summary: "Two right triangles are congruent if their corresponding sides and angles are congruent. In right triangles, if the legs match (or one leg and the hypotenuse match), the triangles are congruent.",
+        questions: [
+          { q: "Two right triangles have legs of lengths 3 cm and 4 cm. Are they congruent?", options: ["Yes, because both legs match", "No, because only the hypotenuse matters", "Yes, because the angles match", "No, because the perimeter is different"], answer: 0 },
+          { q: "In two right triangles, one has legs 5 cm and 12 cm, and the other has legs 12 cm and 5 cm. Are they congruent?", options: ["Yes", "No", "Only if the hypotenuse is equal", "They are similar but not congruent"], answer: 0 },
+          { q: "Which theorem proves two right triangles are congruent if the hypotenuse and one leg are equal?", options: ["SSS", "SAS", "Hypotenuse–Leg", "Angle–Side–Angle"], answer: 2 }
+        ]
+      },
+      {
+        title: "Square Roots",
+        summary: "The square root of a number x is a number y such that y^2 = x. Perfect squares have integer roots (e.g., √49 = 7). Non‑perfect squares have irrational roots (like √2). The principal square root is the positive root.",
+        questions: [
+          { q: "√81 equals ____.", options: ["8", "9", "-9", "81"], answer: 1 },
+          { q: "Which of the following numbers has an irrational square root?", options: ["16", "25", "18", "36"], answer: 2 },
+          { q: "Simplify √(1/4).", options: ["1/2", "2", "4", "1/4"], answer: 0 }
+        ]
+      },
+      {
+        title: "Factorization of Polynomials",
+        summary: "Factoring a polynomial means writing it as a product of simpler polynomials. Techniques include factoring out the greatest common factor, difference of squares and transforming quadratics into products of binomials.",
+        questions: [
+          { q: "Factor: x^2 – 9.", options: ["(x – 9)", "(x + 3)(x – 3)", "(x + 9)(x – 1)", "(x + 1)(x + 9)"], answer: 1 },
+          { q: "Factor: 3x + 6.", options: ["3(x + 2)", "(x + 6)/3", "3(x – 2)", "x(3 + 6)"], answer: 0 },
+          { q: "Factor: x^2 + 5x + 6.", options: ["(x + 6)(x – 1)", "(x + 3)(x + 2)", "(x + 4)(x + 1)", "(x + 2)(x – 3)"], answer: 1 }
+        ]
+      },
+      {
+        title: "Solving Quadratic Equations by Factoring",
+        summary: "A quadratic equation ax^2 + bx + c = 0 can sometimes be solved by factoring it into two binomials. Using the zero‑product property, each factor is set to zero to find the solutions.",
+        questions: [
+          { q: "Solve: (x – 4)(x + 2) = 0.", options: ["x = -2 or 4", "x = -4 or 2", "x = 4 only", "x = -2 only"], answer: 0 },
+          { q: "Solve: x^2 – x – 6 = 0.", options: ["x = -2, 3", "x = 2, -3", "x = -3, 6", "x = 3, -6"], answer: 0 },
+          { q: "Which values of x satisfy (2x – 5)(x + 1) = 0?", options: ["x = 5/2 or -1", "x = 2 or -5", "x = -5/2 or 1", "x = -2 or 5"], answer: 0 }
+        ]
+      },
+      {
+        title: "Pythagorean Theorem",
+        summary: "In a right triangle, the square of the hypotenuse equals the sum of the squares of the legs: a^2 + b^2 = c^2. This theorem allows you to compute unknown side lengths and to verify if a triangle is right‑angled.",
+        questions: [
+          { q: "In a right triangle with legs of lengths 6 and 8, the hypotenuse is ____.", options: ["10", "14", "12", "48"], answer: 0 },
+          { q: "If a triangle has sides 7, 24 and 25, is it a right triangle?", options: ["Yes", "No", "Only if 7 is the hypotenuse", "Insufficient information"], answer: 0 },
+          { q: "Given a right triangle where the hypotenuse is 13 and one leg is 5, the other leg is ____.", options: ["12", "8", "18", "15"], answer: 0 }
+        ]
+      },
+      {
+        title: "Trapezoid Midsegment Theorem",
+        summary: "In a trapezoid, the segment connecting the midpoints of the legs (midsegment) is parallel to the bases and its length equals the average of the lengths of the two bases.",
+        questions: [
+          { q: "In a trapezoid with bases 8 cm and 12 cm, the midsegment length is ____.", options: ["10 cm", "20 cm", "4 cm", "2 cm"], answer: 0 },
+          { q: "The midsegment of a trapezoid is parallel to ____.", options: ["one base", "both bases", "the legs", "none of the above"], answer: 1 },
+          { q: "If the midsegment of a trapezoid is 7 cm and one base is 9 cm, the other base is ____.", options: ["5 cm", "14 cm", "4 cm", "12 cm"], answer: 0 }
+        ]
+      },
+      {
+        title: "Fractional Expressions",
+        summary: "Fractional expressions involve numerators and denominators that may contain variables. Simplifying them often requires factoring, reducing common factors or adding and subtracting fractions.",
+        questions: [
+          { q: "Simplify (6x)/9.", options: ["2x/3", "x/3", "3x/2", "3/2x"], answer: 0 },
+          { q: "Simplify (x^2 – 9)/(x – 3) for x ≠ 3.", options: ["x + 3", "x – 3", "x + 9", "3x"], answer: 0 },
+          { q: "Add: 1/4 + 1/6.", options: ["5/12", "1/10", "7/24", "3/10"], answer: 0 }
+        ]
+      },
+      {
+        title: "Compound Fractions",
+        summary: "Compound fractions are fractions in which the numerator, denominator or both are themselves fractions. To simplify, rewrite the compound fraction as multiplication by the reciprocal of the divisor.",
+        questions: [
+          { q: "Simplify (3/4)/(5/8).", options: ["6/5", "3/5", "5/6", "4/5"], answer: 0 },
+          { q: "Simplify (2/3)/4.", options: ["1/6", "2/12", "8/3", "2/3"], answer: 0 },
+          { q: "Simplify 1/(2/5).", options: ["5/2", "2/5", "1/2", "2"], answer: 0 }
+        ]
+      },
+      {
+        title: "Proportionality and Ratios",
+        summary: "Two quantities are proportional if they have a constant ratio. In a proportion a/b = c/d, the cross products are equal (ad = bc). Proportional reasoning is used in scaling and similarity problems.",
+        questions: [
+          { q: "Solve for x: 3/4 = x/8.", options: ["6", "12", "4", "8"], answer: 0 },
+          { q: "The ratio of boys to girls in a class is 2:3. If there are 15 girls, how many boys are there?", options: ["10", "5", "20", "15"], answer: 0 },
+          { q: "If 5 notebooks cost $15, how much do 8 notebooks cost?", options: ["$24", "$20", "$18", "$25"], answer: 0 }
+        ]
+      },
+      {
+        title: "Parallelograms and Rectangles",
+        summary: "A parallelogram is a quadrilateral with both pairs of opposite sides parallel and equal. A rectangle is a parallelogram with right angles. In a parallelogram, opposite sides are congruent and diagonals bisect each other.",
+        questions: [
+          { q: "Opposite sides of a parallelogram are ____.", options: ["equal and parallel", "perpendicular", "only equal", "only parallel"], answer: 0 },
+          { q: "A rectangle is a parallelogram with ____.", options: ["right angles", "equal diagonals", "equal sides", "opposite angles"], answer: 0 },
+          { q: "The sum of the interior angles of any quadrilateral is ____.", options: ["360°", "180°", "720°", "90°"], answer: 0 }
+        ]
+      },
+      {
+        title: "Special Quadrilaterals",
+        summary: "Special quadrilaterals include squares, rhombuses, rectangles and trapezoids. A square has all sides equal and all angles 90°. A rhombus has all sides equal but angles may not be right angles. Each has unique properties of sides, angles and diagonals.",
+        questions: [
+          { q: "Which quadrilateral has all sides equal and opposite angles equal but not necessarily right angles?", options: ["Rhombus", "Square", "Rectangle", "Trapezoid"], answer: 0 },
+          { q: "In a square, all sides are equal and all angles are ____.", options: ["60°", "90°", "120°", "45°"], answer: 1 },
+          { q: "A kite has two pairs of adjacent sides equal. Which quadrilateral also has this property and opposite sides equal?", options: ["Rhombus", "Parallelogram", "Square", "Rectangle"], answer: 0 }
+        ]
+      },
+      {
+        title: "Algebraic Expressions",
+        summary: "Algebraic expressions combine variables, numbers and operation symbols. Simplifying expressions involves combining like terms and using distributive properties.",
+        questions: [
+          { q: "Simplify 4x + 3x.", options: ["7x", "4x^3", "12x", "1x"], answer: 0 },
+          { q: "Simplify 5(2y − 3).", options: ["10y − 15", "10y − 3", "7y − 3", "10y + 3"], answer: 0 },
+          { q: "Evaluate 2a − 3b when a = 4 and b = 2.", options: ["2", "14", "4", "8"], answer: 0 }
+        ]
+      },
+      {
+        title: "Linear Equations in One Variable",
+        summary: "A linear equation in one variable has the form ax + b = 0. Solving it involves isolating the variable using inverse operations on both sides of the equation.",
+        questions: [
+          { q: "Solve for x: 2x + 5 = 13.", options: ["4", "8", "6", "9"], answer: 0 },
+          { q: "Solve: 5y − 7 = 3y + 5.", options: ["6", "2", "-6", "-1"], answer: 0 },
+          { q: "Solve: 3(z − 2) = 9.", options: ["5", "2", "3", "-1"], answer: 0 }
+        ]
+      },
+      {
+        title: "Coordinate Geometry",
+        summary: "Coordinate geometry uses ordered pairs to describe points on a plane. The slope of a line measures its steepness and can be found using two points. The equation of a line in slope‑intercept form is y = mx + c.",
+        questions: [
+          { q: "What is the slope of the line through (0, 0) and (4, 2)?", options: ["1/2", "2", "4", "-2"], answer: 0 },
+          { q: "Which point lies on the x‑axis?", options: ["(3, 0)", "(0, 3)", "(2, 4)", "(-1, 1)"], answer: 0 },
+          { q: "What is the y‑intercept in the line y = 3x + 5?", options: ["5", "3", "(0, 3)", "(5, 0)"], answer: 0 }
+        ]
+      },
+      {
+        title: "Volume and Surface Area",
+        summary: "The volume of a three‑dimensional figure measures the space it occupies. For example, a rectangular prism has volume V = l × w × h. Surface area is the total area of all its faces.",
+        questions: [
+          { q: "What is the volume of a cube with side length 3 cm?", options: ["27 cm³", "9 cm³", "18 cm³", "6 cm³"], answer: 0 },
+          { q: "The surface area of a cube with edge length 2 cm is ____.", options: ["24 cm²", "8 cm²", "16 cm²", "12 cm²"], answer: 0 },
+          { q: "What is the volume of a rectangular prism with length 5 cm, width 3 cm and height 4 cm?", options: ["60 cm³", "45 cm³", "20 cm³", "12 cm³"], answer: 0 }
+        ]
+      },
+      {
+        title: "Statistics: Mean, Median, Mode",
+        summary: "The mean is the average of a data set, found by dividing the sum of the values by the number of values. The median is the middle value when the data are ordered. The mode is the most frequently occurring value.",
+        questions: [
+          { q: "For the data set {2, 4, 6, 8, 10}, the mean is ____.", options: ["6", "5", "7", "8"], answer: 0 },
+          { q: "In the set {3, 5, 7, 5, 9}, the mode is ____.", options: ["5", "3", "7", "9"], answer: 0 },
+          { q: "Find the median of {1, 3, 7, 8, 9}.", options: ["7", "6", "8", "5"], answer: 0 }
+        ]
+      },
+      {
+        title: "Probability",
+        summary: "Probability quantifies how likely an event is to occur. For equally likely outcomes, P = (number of favorable outcomes)/(number of possible outcomes). Probabilities range from 0 (impossible) to 1 (certain).",
+        questions: [
+          { q: "A fair six‑sided die is rolled. What is the probability of rolling a 4?", options: ["1/6", "1/4", "2/6", "4/6"], answer: 0 },
+          { q: "A coin is flipped once. What is the probability of getting heads?", options: ["1/2", "1", "1/3", "1/4"], answer: 0 },
+          { q: "From a standard deck of 52 cards, what is the probability of drawing a heart?", options: ["1/4", "1/13", "1/2", "13/26"], answer: 0 }
+        ]
+      },
+      {
+        title: "Functions",
+        summary: "A function assigns exactly one output for each input. Functions can be represented with tables, graphs or equations. The notation f(x) denotes the value of the function f at input x.",
+        questions: [
+          { q: "If f(x) = 2x + 3, what is f(4)?", options: ["11", "8", "10", "7"], answer: 0 },
+          { q: "Which statement best describes a function?", options: ["Each x‑value is paired with exactly one y‑value", "Each y‑value is paired with exactly one x‑value", "There are multiple outputs for some inputs", "Inputs and outputs are always equal"], answer: 0 },
+          { q: "Given the table x: {1,2,3}, y: {2,4,6}, what is the expression for y?", options: ["y = 2x", "y = x + 1", "y = x^2", "y = x/2"], answer: 0 }
+        ]
+      }
+    ];
+
+    const chapterSelect = document.getElementById('chapterSelect');
+    const summaryDiv = document.getElementById('summary');
+    const startBtn = document.getElementById('startBtn');
+    const quizDiv = document.getElementById('quiz');
+    const questionContainer = document.getElementById('questionContainer');
+    const optionsDiv = document.getElementById('options');
+    const nextBtn = document.getElementById('nextBtn');
+    const resultDiv = document.getElementById('result');
+
+    let currentChapter = null;
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    // Populate chapter dropdown
+    chapters.forEach((chap, index) => {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = (index + 1) + '. ' + chap.title;
+      chapterSelect.appendChild(option);
+    });
+
+    chapterSelect.addEventListener('change', () => {
+      const idx = parseInt(chapterSelect.value);
+      currentChapter = chapters[idx];
+      summaryDiv.textContent = currentChapter.summary;
+      startBtn.classList.remove('hidden');
+      quizDiv.classList.add('hidden');
+      resultDiv.textContent = '';
+    });
+
+    startBtn.addEventListener('click', () => {
+      if (!currentChapter) return;
+      // Copy questions and shuffle
+      currentQuestions = [...currentChapter.questions];
+      // Shuffle questions
+      for (let i = currentQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+      }
+      currentQuestionIndex = 0;
+      score = 0;
+      quizDiv.classList.remove('hidden');
+      startBtn.classList.add('hidden');
+      displayQuestion();
+    });
+
+    function displayQuestion() {
+      const qObj = currentQuestions[currentQuestionIndex];
+      questionContainer.textContent = 'Question ' + (currentQuestionIndex + 1) + ': ' + qObj.q;
+      optionsDiv.innerHTML = '';
+      qObj.options.forEach((optionText, idx) => {
+        const label = document.createElement('label');
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'option';
+        radio.value = idx;
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(' ' + optionText));
+        optionsDiv.appendChild(label);
+      });
+      resultDiv.textContent = '';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      // Check selected answer
+      const selected = document.querySelector('input[name="option"]:checked');
+      if (!selected) {
+        alert('Please select an answer before proceeding.');
+        return;
+      }
+      const ans = parseInt(selected.value);
+      const correctAns = currentQuestions[currentQuestionIndex].answer;
+      if (ans === correctAns) {
+        score++;
+      }
+      currentQuestionIndex++;
+      if (currentQuestionIndex < currentQuestions.length) {
+        displayQuestion();
+      } else {
+        quizDiv.classList.add('hidden');
+        startBtn.classList.remove('hidden');
+        resultDiv.textContent = 'You answered ' + score + ' out of ' + currentQuestions.length + ' questions correctly.';
+      }
+    });
+  </script>
+</body>
+</html>
